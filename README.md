@@ -39,3 +39,27 @@ Keep state in explicit owners; use typed operations and bounded queues, with det
 
 Suggested layout: `src/` domain and adapters; `tests/` reference fixtures; `formal/` models; `bench/` workloads; `docs/` evidence. See [Atto specification](https://github.com/atto-lang/atto-spec) and [POC conformance](https://github.com/atto-poc/atto-poc-conformance).
 <!-- /atto-poc-roadmap-v1 -->
+
+<!-- atto-poc-implementation-v2 -->
+## Detailed implementation design (proposed)
+
+### Components and ownership
+Transition relation, invariant library, state explorer, counterexample renderer. Expose typed requests/results and keep mutation inside explicit state owners.
+
+### Algorithm and implementation order
+Implement explicit BFS over canonical finite states with deterministic ordering and bounded depth; check invariant at every reachable state; report truncation as inconclusive; optionally translate bounded traces to SMT.
+
+### Reproducible acceptance scenario
+Model two clients competing for one reservation; assert exclusivity; add intentionally incorrect transition and produce shortest counterexample.
+
+### Formal verification obligations
+Validate explorer against exhaustive tiny graphs, distinguish safety from fairness-conditioned liveness and bound from unbounded proof. Document scope, assumptions, model bounds and counterexamples; a model is not compiled-guest evidence.
+
+### Performance experiment
+States/sec, frontier memory, trace length. Pin workload, toolchain, source and environment; record actual latency distributions, allocations and peak memory.
+
+### Delivery gates
+1. Pure deterministic Atto reference fixture and negative tests.
+2. Real guest integration; bounded resources and relevant concurrency tests.
+3. Property tests and formal checks, then applicable backend parity and measured AOT/zero-guest-GC qualification. Mark unsupported and NOT_EXECUTED explicitly; never substitute host-only evidence.
+<!-- /atto-poc-implementation-v2 -->
