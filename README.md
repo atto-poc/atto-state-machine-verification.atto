@@ -63,3 +63,9 @@ States/sec, frontier memory, trace length. Pin workload, toolchain, source and e
 2. Real guest integration; bounded resources and relevant concurrency tests.
 3. Property tests and formal checks, then applicable backend parity and measured AOT/zero-guest-GC qualification. Mark unsupported and NOT_EXECUTED explicitly; never substitute host-only evidence.
 <!-- /atto-poc-implementation-v2 -->
+
+## Executable foundation (PR qualification pending)
+
+Two-client reservation finite state model, exhaustively checks four-operation histories and demonstrates a shortest two-step counterexample in an intentionally faulty reference transition. No real concurrency or liveness proof.
+
+The exact-head workflow compiles and executes the Atto package with a pinned Java compiler and independently runs Z3. A successful model is not a refinement proof or a native AOT receipt.
