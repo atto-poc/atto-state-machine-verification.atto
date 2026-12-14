@@ -42,7 +42,28 @@ fnc exercise(): void {
   check(faulty(faulty(0,0),1) == 3, "two-step counterexample");
   check(transition(transition(0,0),1) == 1, "corrected trace retains first owner");
 }
+// Inductive closure of all reachable legal owners, not merely four-step histories.
+fnc closure(): void {
+  let int owner = 0;
+  let int cases = 0;
+  while owner <= 2; do
+    let int action = 0;
+    while action < 4; do
+      val next = transition(owner+0,action+0);
+      check(next >= 0 && next <= 2, "inductive safety closure");
+      if owner != 0 && action < 2; do
+        check(next == owner, "reservation cannot steal");
+      fi
+      cases = cases+1;
+      action = action+1;
+    done
+    owner = owner+1;
+  done
+  check(cases == 12, "complete finite transition relation");
+}
+
 pub fnc main(): void {
+  closure();
   exercise();
   stdio.stdout.println("PASS state-machine-verification");
 }
