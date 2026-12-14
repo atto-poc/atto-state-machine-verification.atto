@@ -51,6 +51,11 @@ fnc closure(): void {
     while action < 4; do
       val next = transition(owner+0,action+0);
       check(next >= 0 && next <= 2, "inductive safety closure");
+      // Independent table by state/action; every legal transition must match.
+      let mut Array<int> table = [1,2,0,0,1,1,0,1,2,2,2,0];
+      check(next == table.get(owner*4+action), "transition table refinement");
+      if action == 2 && owner != 1; do check(next == owner, "wrong-owner release A"); fi
+      if action == 3 && owner != 2; do check(next == owner, "wrong-owner release B"); fi
       if owner != 0 && action < 2; do
         check(next == owner, "reservation cannot steal");
       fi
