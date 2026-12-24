@@ -69,7 +69,32 @@ fnc closure(): void {
   check(cases == 12, "complete finite transition relation");
 }
 
+// Breadth-first reachable set from the empty state over all actions.
+fnc reachable(): void {
+  let Array<int> seen = [0, 0, 0];
+  let Array<int> queue = [];
+  queue.push(0);
+  seen.set(0, 1);
+  let int head = 0;
+  while head < queue.size do
+    val int owner = queue.get(head);
+    head = head + 1;
+    let int action = 0;
+    while action < 4 do
+      val int next = transition(owner, action);
+      if seen.get(next) == 0 do
+        seen.set(next, 1);
+        queue.push(next);
+      fi
+      action = action + 1;
+    done
+  done
+  check(queue.size == 3, "exactly owners 0, 1 and 2 are reachable");
+  check(seen.get(0) == 1 && seen.get(1) == 1 && seen.get(2) == 1, "all legal owners reachable");
+}
+
 pub fnc main(): void {
+  reachable();
   closure();
   exercise();
   stdio.println("PASS state-machine-verification");
