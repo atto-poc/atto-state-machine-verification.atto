@@ -1,0 +1,46 @@
+// Design fixture, not a compiler claim.
+// Gap-fill coverage: dop-affinity-realtime, hot-upgrade.
+// Extends src/main.atto (lock-server model) in the same dialect.
+import namespace stdio from std.io;
+
+// --- dop-affinity-realtime ------------------------------------------------------
+// Spec 10 (DOP and realtime): soft affinity prefers a worker lane / cache
+// domain and the actor may migrate under bounded spill; OS core pinning and
+// NUMA placement are separately authorized. A realtime lane hint alone cannot
+// guarantee pinning — ownership and per-turn exclusivity are never relaxed
+// to win locality.
+define pub struct LanePlan as
+  int lane;
+  bool realtime;
+
+fnc plan_lane(int verifier_id): LanePlan {
+  val bool rt = verifier_id % 2 == 0; // even ids run the realtime lane
+  return LanePlan(lane: verifier_id % 4, realtime: rt);
+}
+
+// --- hot-upgrade -----------------------------------------------------------------
+// Spec 27 (actor heaps, stacks and hot upgrade): a hot upgrade replaces an
+// incarnation's code generation N with N+1 without losing the actor heap.
+// The supervisor fences the old generation, drains the receive-invocation
+// stack, then admits the new code under the same private heap — the verified
+// state table (owner/action transitions) survives the swap untouched.
+fnc upgrade_verifier(int generation): int {
+  ifnot generation >= 0 do
+    return generation;
+  fi
+  return generation + 1; // code gen N -> N+1, heap preserved
+}
+
+pub fnc gap_fill(): int {
+  let int gen = 0;
+  let int rounds = 0;
+  while rounds < 8 do
+    set gen <- upgrade_verifier(gen);
+    set rounds <- rounds + 1;
+  done
+  val LanePlan plan = plan_lane(gen);
+  if plan.realtime do
+    stdio.println("realtime lane " + plan.lane);
+  fi
+  return gen + plan.lane;
+}
