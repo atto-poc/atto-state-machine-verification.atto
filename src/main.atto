@@ -1,28 +1,30 @@
+// Modernized to AttoLang canonical grammar (atto-spec 2026-12-22) + playground idioms.
+// Target: eventually compile+run; not yet compiler-verified.
 // 0 empty, 1 client A, 2 client B, 3 invalid double owner.
 fnc transition(int owner,int action): int {
-  if action == 0 && owner == 0; do return 1; fi
-  if action == 1 && owner == 0; do return 2; fi
-  if action == 2 && owner == 1; do return 0; fi
-  if action == 3 && owner == 2; do return 0; fi
+  if action == 0 && owner == 0 do return 1; fi
+  if action == 1 && owner == 0 do return 2; fi
+  if action == 2 && owner == 1 do return 0; fi
+  if action == 3 && owner == 2 do return 0; fi
   return owner;
 }
 fnc faulty(int owner,int action): int {
-  if owner == 1 && action == 1; do return 3; fi
+  if owner == 1 && action == 1 do return 3; fi
   return transition(owner,action);
 }
-fnc check(bool ok,String scenario): void {
-  if !ok; do rt fail(scenario); fi
+fnc check(bool ok,string scenario): void {
+  if !ok do throw! new Error(scenario); fi
 }
 fnc exercise(): void {
   let int a = 0;
   let int cases = 0;
-  while a < 4; do
+  while a < 4 do
     let int b = 0;
-    while b < 4; do
+    while b < 4 do
       let int c = 0;
-      while c < 4; do
+      while c < 4 do
         let int d = 0;
-        while d < 4; do
+        while d < 4 do
           val first = transition(0,a);
           val second = transition(first,b);
           val third = transition(second,c);
@@ -46,17 +48,17 @@ fnc exercise(): void {
 fnc closure(): void {
   let int owner = 0;
   let int cases = 0;
-  while owner <= 2; do
+  while owner <= 2 do
     let int action = 0;
-    while action < 4; do
+    while action < 4 do
       val next = transition(owner+0,action+0);
       check(next >= 0 && next <= 2, "inductive safety closure");
       // Independent table by state/action; every legal transition must match.
       let mut Array<int> table = [1,2,0,0,1,1,0,1,2,2,2,0];
       check(next == table.get(owner*4+action), "transition table refinement");
-      if action == 2 && owner != 1; do check(next == owner, "wrong-owner release A"); fi
-      if action == 3 && owner != 2; do check(next == owner, "wrong-owner release B"); fi
-      if owner != 0 && action < 2; do
+      if action == 2 && owner != 1 do check(next == owner, "wrong-owner release A"); fi
+      if action == 3 && owner != 2 do check(next == owner, "wrong-owner release B"); fi
+      if owner != 0 && action < 2 do
         check(next == owner, "reservation cannot steal");
       fi
       cases = cases+1;
@@ -67,8 +69,33 @@ fnc closure(): void {
   check(cases == 12, "complete finite transition relation");
 }
 
+// Breadth-first reachable set from the empty state over all actions.
+fnc reachable(): void {
+  let Array<int> seen = [0, 0, 0];
+  let Array<int> queue = [];
+  queue.push(0);
+  seen.set(0, 1);
+  let int head = 0;
+  while head < queue.size do
+    val int owner = queue.get(head);
+    head = head + 1;
+    let int action = 0;
+    while action < 4 do
+      val int next = transition(owner, action);
+      if seen.get(next) == 0 do
+        seen.set(next, 1);
+        queue.push(next);
+      fi
+      action = action + 1;
+    done
+  done
+  check(queue.size == 3, "exactly owners 0, 1 and 2 are reachable");
+  check(seen.get(0) == 1 && seen.get(1) == 1 && seen.get(2) == 1, "all legal owners reachable");
+}
+
 pub fnc main(): void {
+  reachable();
   closure();
   exercise();
-  stdio.stdout.println("PASS state-machine-verification");
+  stdio.println("PASS state-machine-verification");
 }
