@@ -2,29 +2,29 @@
 // Target: eventually compile+run; not yet compiler-verified.
 // 0 empty, 1 client A, 2 client B, 3 invalid double owner.
 fnc transition(int owner,int action): int {
-  if action == 0 && owner == 0 then return 1; fi
-  if action == 1 && owner == 0 then return 2; fi
-  if action == 2 && owner == 1 then return 0; fi
-  if action == 3 && owner == 2 then return 0; fi
+  if action == 0 && owner == 0 do return 1; fi
+  if action == 1 && owner == 0 do return 2; fi
+  if action == 2 && owner == 1 do return 0; fi
+  if action == 3 && owner == 2 do return 0; fi
   return owner;
 }
 fnc faulty(int owner,int action): int {
-  if owner == 1 && action == 1 then return 3; fi
+  if owner == 1 && action == 1 do return 3; fi
   return transition(owner,action);
 }
 fnc check(bool ok,string scenario): void {
-  if !ok then trap! scenario; fi
+  if !ok do throw! new Error(scenario); fi
 }
 fnc exercise(): void {
   let int a = 0;
   let int cases = 0;
-  while a < 4 {
+  while a < 4 do
     let int b = 0;
-    while b < 4 {
+    while b < 4 do
       let int c = 0;
-      while c < 4 {
+      while c < 4 do
         let int d = 0;
-        while d < 4 {
+        while d < 4 do
           val first = transition(0,a);
           val second = transition(first,b);
           val third = transition(second,c);
@@ -32,14 +32,14 @@ fnc exercise(): void {
           check(first >= 0 && first <= 2 && second >= 0 && second <= 2 && third >= 0 && third <= 2 && fourth >= 0 && fourth <= 2, "exclusive ownership");
           cases = cases+1;
           d = d+1;
-        }
+        done
         c = c+1;
-      }
+      done
       b = b+1;
-    }
+    done
     check(faulty(0,a) != 3, "no one-step counterexample");
     a = a+1;
-  }
+  done
   check(cases == 256, "history enumeration");
   check(faulty(faulty(0,0),1) == 3, "two-step counterexample");
   check(transition(transition(0,0),1) == 1, "corrected trace retains first owner");
@@ -48,24 +48,24 @@ fnc exercise(): void {
 fnc closure(): void {
   let int owner = 0;
   let int cases = 0;
-  while owner <= 2 {
+  while owner <= 2 do
     let int action = 0;
-    while action < 4 {
+    while action < 4 do
       val next = transition(owner+0,action+0);
       check(next >= 0 && next <= 2, "inductive safety closure");
       // Independent table by state/action; every legal transition must match.
       let mut Array<int> table = [1,2,0,0,1,1,0,1,2,2,2,0];
       check(next == table.get(owner*4+action), "transition table refinement");
-      if action == 2 && owner != 1 then check(next == owner, "wrong-owner release A"); fi
-      if action == 3 && owner != 2 then check(next == owner, "wrong-owner release B"); fi
-      if owner != 0 && action < 2 then
+      if action == 2 && owner != 1 do check(next == owner, "wrong-owner release A"); fi
+      if action == 3 && owner != 2 do check(next == owner, "wrong-owner release B"); fi
+      if owner != 0 && action < 2 do
         check(next == owner, "reservation cannot steal");
       fi
       cases = cases+1;
       action = action+1;
-    }
+    done
     owner = owner+1;
-  }
+  done
   check(cases == 12, "complete finite transition relation");
 }
 
